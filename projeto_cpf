@@ -1,0 +1,56 @@
+import tkinter as tk
+from tkinter import messagebox
+
+# Função para validar CPF
+def validar_cpf(cpf):
+    """
+    Valida um CPF considerando apenas os números.
+    Retorna True se for válido, False caso contrário.
+    """
+    cpf = ''.join(filter(str.isdigit, cpf))  # Remove qualquer caractere que não seja numérico
+    if len(cpf) != 11:
+        return False
+
+    # Evita CPFs com todos os números iguais
+    if cpf == cpf[0] * 11:
+        return False
+
+    # Validação do primeiro dígito verificador
+    soma = sum(int(cpf[i]) * (10 - i) for i in range(9))
+    primeiro_digito = (soma * 10 % 11) % 10
+    if int(cpf[9]) != primeiro_digito:
+        return False
+
+    # Validação do segundo dígito verificador
+    soma = sum(int(cpf[i]) * (11 - i) for i in range(10))
+    segundo_digito = (soma * 10 % 11) % 10
+    if int(cpf[10]) != segundo_digito:
+        return False
+
+    return True
+
+# Função chamada quando o botão "Validar" é pressionado
+def validar():
+    cpf = entry.get()
+    if validar_cpf(cpf):
+        messagebox.showinfo("Resultado", "CPF válido!")
+    else:
+        messagebox.showerror("Resultado", "CPF inválido!")
+
+# Criação da janela principal
+root = tk.Tk()
+root.title("Validador de CPF")
+root.geometry("300x150")  # Largura x Altura
+
+# Label de instrução
+tk.Label(root, text="Digite seu CPF:").pack(pady=5)
+
+# Campo de entrada de texto
+entry = tk.Entry(root)
+entry.pack(pady=5)
+
+# Botão de validação
+tk.Button(root, text="Validar", command=validar).pack(pady=10)
+
+# Loop principal da janela
+root.mainloop()
